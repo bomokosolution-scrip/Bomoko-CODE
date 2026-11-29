@@ -1,0 +1,24 @@
+{
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "bomoko-code-local",
+    "storage_bucket": "bomoko-code-local.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": { "package_name": "com.itsaky.androidide" }
+      },
+      "api_key": [ { "current_key": "AIzaSyDUMMY_KEY_FOR_LOCAL_BUILD_000000000" } ]
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:1111111111111111111111",
+        "android_client_info": { "package_name": "com.bomoko.code" }
+      },
+      "api_key": [ { "current_key": "AIzaSyDUMMY_KEY_FOR_LOCAL_BUILD_000000000" } ]
+    }
+  ],
+  "configuration_version": "1"
+}
