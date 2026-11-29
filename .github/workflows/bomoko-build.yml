@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+      - name: Créer les dossiers assets requis
+        run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
       - name: Build (arm64-v8a)
         run: ./gradlew :app:assembleV8Debug --no-daemon --stacktrace
       - name: Rename APK
