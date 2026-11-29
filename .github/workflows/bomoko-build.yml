@@ -18,7 +18,7 @@ jobs:
       - name: Créer les dossiers assets requis
         run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
       - name: Build (arm64-v8a)
-        run: ./gradlew :app:assembleV8Debug --no-daemon --stacktrace
+        run: for i in 1 2 3; do ./gradlew :app:assembleV8Debug --no-daemon --stacktrace && exit 0; echo "Tentative $i échouée, nouvel essai dans 60 s"; sleep 60; done; exit 1
       - name: Rename APK
         run: |
           mkdir -p out
