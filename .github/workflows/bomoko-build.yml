@@ -16,7 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - name: Clé de debug
-        run: mkdir -p ~/.android; test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+        run: mkdir -p ~/.android; test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"; mkdir -p ~/.config/.android; cp ~/.android/debug.keystore ~/.config/.android/debug.keystore
       - name: Créer les dossiers assets requis
         run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
       - name: Build (arm64-v8a)
