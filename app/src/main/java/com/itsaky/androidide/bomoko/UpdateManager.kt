@@ -31,7 +31,7 @@ import java.net.URL
  */
 object UpdateManager {
 	/** TODO : remplacer par votre URL RAW Pastebin (https://pastebin.com/raw/XXXXXXXX). */
-	const val PASTEBIN_RAW_URL = "https://pastebin.com/raw/REPLACE_ME"
+	const val PASTEBIN_RAW_URL = "https://pastebin.com/raw/YcR527SP"
 
 	private val scope = CoroutineScope(Dispatchers.Main)
 	private var checked = false

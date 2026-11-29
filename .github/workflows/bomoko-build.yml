@@ -15,12 +15,30 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Clé de debug
-        run: mkdir -p ~/.android; test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"; mkdir -p ~/.config/.android; cp ~/.android/debug.keystore ~/.config/.android/debug.keystore
+      - name: Clé de signature
+        env:
+          KS_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android ~/.config/.android
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Clé fixe utilisée"
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "ATTENTION: clé temporaire, secret DEBUG_KEYSTORE_B64 absent"
+          fi
+          cp ~/.android/debug.keystore ~/.config/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i "fingerprint" || true
       - name: Créer les dossiers assets requis
         run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
       - name: Build (arm64-v8a)
-        run: for i in 1 2 3; do ./gradlew :app:assembleV8Debug -x :app:validateSigningV8Debug --no-daemon --stacktrace && exit 0; echo "Tentative $i échouée, nouvel essai dans 60 s"; sleep 60; done; exit 1
+        run: |
+          for i in 1 2 3; do
+            ./gradlew :app:assembleV8Debug -x :app:validateSigningV8Debug --no-daemon --stacktrace && exit 0
+            echo "Tentative $i échouée, nouvel essai dans 60 s"
+            sleep 60
+          done
+          exit 1
       - name: Rename APK
         run: |
           mkdir -p out
