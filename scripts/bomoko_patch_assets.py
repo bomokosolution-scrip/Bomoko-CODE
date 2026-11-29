@@ -24,6 +24,7 @@ def patch_file(src, dst):
     open(dst, "wb").write(data.replace(OLD, NEW))
     return 1
 
+failed = []
 for path in sys.argv[3:]:
     if not os.path.isfile(path):
         continue
@@ -31,8 +32,15 @@ for path in sys.argv[3:]:
         raw, out = os.path.join(td, "raw"), os.path.join(td, "out")
         br = path.endswith(".br")
         if br:
-            with open(raw, "wb") as f:
-                subprocess.run(["brotli", "-d", "-c", path], stdout=f, check=True)
+            try:
+                with open(raw, "wb") as f:
+                    subprocess.run(["brotli", "-d", "-c", path], stdout=f, check=True)
+            except subprocess.CalledProcessError:
+                head = open(path, "rb").read(80)
+                print(f"ATTENTION {path}: illisible ({os.path.getsize(path)} octets) début={head!r}", flush=True)
+                if "bootstrap" in path or "android-sdk" in path:
+                    failed.append(path)
+                continue
         else:
             raw = path
         n = patch_file(raw, out)
@@ -43,3 +51,7 @@ for path in sys.argv[3:]:
                     subprocess.run(["brotli", "-q", "6", "-c", out], stdout=f, check=True)
             else:
                 os.replace(out, path)
+
+if failed:
+    print("ERREUR: fichiers essentiels illisibles:", failed)
+    sys.exit(1)
