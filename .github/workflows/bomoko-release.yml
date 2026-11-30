@@ -1,0 +1,75 @@
+name: Bomoko CODE - APK complet (release)
+
+on:
+  workflow_dispatch:
+    inputs:
+      rebrand:
+        description: "Utiliser le package com.bomoko.codestudio"
+        type: boolean
+        default: true
+
+env:
+  NEW_PKG: com.bomoko.codestudio
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Clé de signature
+        env:
+          KS_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android ~/.config/.android
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Clé fixe utilisée"
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "ATTENTION: clé temporaire, secret DEBUG_KEYSTORE_B64 absent"
+          fi
+          cp ~/.android/debug.keystore ~/.config/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i "fingerprint" || true
+      - name: Créer les dossiers assets requis
+        run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
+      - name: Télécharger terminal, SDK et outils (version release, arm64)
+        run: |
+          for i in 1 2 3; do
+            ./gradlew :app:assetsDownloadRelease -PassetsSkip=assets/release/v7/data/common/android-sdk.zip.br,assets/release/v7/data/common/bootstrap.zip.br --no-daemon && exit 0
+            echo "Téléchargement tentative $i échouée"
+            sleep 30
+          done
+          exit 1
+      - name: Renommer le package (code + assets)
+        if: ${{ inputs.rebrand }}
+        run: |
+          sudo apt-get install -y brotli
+          bash scripts/bomoko_repackage.sh "$NEW_PKG"
+          find assets/release -name "*.br" -not -path "*/v7/*" -print0 | xargs -0 python3 scripts/bomoko_patch_assets.py com.itsaky.androidide "$NEW_PKG"
+      - name: Build APK complet (arm64-v8a)
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.rebrand }}" = "true" ]; then EXTRA="-PbomokoAppId=$NEW_PKG"; fi
+          for opts in "-x :app:validateSigningV8Release" "" "-x :app:validateSigningV8Release"; do
+            ./gradlew :app:assembleV8Release $EXTRA $opts --no-daemon --stacktrace && exit 0
+            echo "Tentative échouée (options: '$opts'), nouvel essai dans 60 s"
+            sleep 60
+          done
+          exit 1
+      - name: Récupérer l'APK
+        run: |
+          find app/build -name "*.apk" -printf "%s  %p\n" | sort -n
+          mkdir -p out
+          f=$(find app/build -name "*.apk" -printf "%s %p\n" | sort -n | tail -1 | cut -d' ' -f2-)
+          cp "$f" out/Bomoko-CODE.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bomoko-CODE-release-apk
+          path: out/Bomoko-CODE.apk
+          compression-level: 0
