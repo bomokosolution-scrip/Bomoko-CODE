@@ -5,7 +5,13 @@ import os, subprocess, sys, tempfile, zipfile
 OLD, NEW = sys.argv[1].encode(), sys.argv[2].encode()
 assert len(OLD) == len(NEW), "longueurs différentes"
 
+def zip_needs_patch(src):
+    with zipfile.ZipFile(src) as zin:
+        return any(OLD in zin.read(i) for i in zin.infolist())
+
 def patch_zip(src, dst):
+    if not zip_needs_patch(src):
+        return 0
     changed = 0
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
         for info in zin.infolist():

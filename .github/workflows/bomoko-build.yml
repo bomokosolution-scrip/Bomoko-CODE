@@ -39,10 +39,10 @@ jobs:
           keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i "fingerprint" || true
       - name: Créer les dossiers assets requis
         run: mkdir -p assets/release/common assets/release/v7 assets/release/v8
-      - name: Télécharger terminal, SDK et outils (arm64)
+      - name: Télécharger terminal, SDK et outils
         run: |
           for i in 1 2 3; do
-            ./gradlew :app:assetsDownloadRelease -PassetsSkip=assets/release/v7/data/common/android-sdk.zip.br,assets/release/v7/data/common/bootstrap.zip.br --no-daemon && exit 0
+            ./gradlew :app:assetsDownloadDebug --no-daemon && exit 0
             echo "Téléchargement tentative $i échouée"
             sleep 30
           done
@@ -50,9 +50,8 @@ jobs:
       - name: Renommer le package (code + assets)
         if: ${{ inputs.rebrand }}
         run: |
-          sudo apt-get install -y brotli
           bash scripts/bomoko_repackage.sh "$NEW_PKG"
-          find assets -name "*.br" -print0 | xargs -0 python3 scripts/bomoko_patch_assets.py com.itsaky.androidide "$NEW_PKG"
+          python3 scripts/bomoko_patch_assets.py com.itsaky.androidide "$NEW_PKG" assets/android-sdk-arm64-v8a.zip assets/bootstrap-arm64-v8a.zip assets/localMvnRepository.zip assets/gradle-*.zip assets/documentation.db assets/core.cgt
       - name: Build (arm64-v8a)
         run: |
           EXTRA=""
@@ -69,3 +68,14 @@ jobs:
           find app/build/outputs/apk -name "*.apk" -exec cp {} out/Bomoko-CODE.apk \; || true
       - uses: actions/upload-artifact@v4
         with: { name: Bomoko-CODE-apk, path: out/*.apk }
+      - name: Créer le paquet assets-arm64-v8a.zip
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.rebrand }}" = "true" ]; then EXTRA="-PbomokoAppId=$NEW_PKG"; fi
+          ./gradlew :app:assembleV8Assets $EXTRA --no-daemon --stacktrace
+          ls -la app/build/outputs/assets/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bomoko-CODE-assets
+          path: app/build/outputs/assets/assets-arm64-v8a.zip
+          compression-level: 0
