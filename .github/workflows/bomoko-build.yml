@@ -47,6 +47,11 @@ jobs:
             sleep 30
           done
           exit 1
+      - name: Icônes par défaut des modèles (drapeau RDC)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y python3-pil || true
+          python3 scripts/bomoko_templates_icon.py assets/core.cgt
       - name: Renommer le package (code + assets)
         if: ${{ inputs.rebrand }}
         run: |
