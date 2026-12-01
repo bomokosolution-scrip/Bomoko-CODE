@@ -53,6 +53,8 @@ jobs:
           sudo apt-get install -y brotli
           bash scripts/bomoko_repackage.sh "$NEW_PKG"
           find assets/release -name "*.br" -not -path "*/v7/*" -print0 | xargs -0 python3 scripts/bomoko_patch_assets.py com.itsaky.androidide "$NEW_PKG"
+      - name: Diagnostic - taille des assets
+        run: du -ah assets/release | sort -h | tail -15; df -h / | tail -1
       - name: Build APK complet (arm64-v8a)
         run: |
           EXTRA=""
@@ -70,6 +72,7 @@ jobs:
           f=$(find app/build -name "*.apk" -printf "%s %p\n" | sort -n | tail -1 | cut -d' ' -f2-)
           cp "$f" out/Bomoko-CODE.apk
           ls -la out
+          unzip -lv out/Bomoko-CODE.apk | sort -n | tail -12
       - uses: actions/upload-artifact@v4
         with:
           name: Bomoko-CODE-release-apk
