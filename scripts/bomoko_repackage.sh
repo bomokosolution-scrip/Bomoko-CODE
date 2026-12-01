@@ -28,9 +28,21 @@ for f in \
   perl -pi -e 's#"\Q$ENV{OLD}\E"#"$ENV{NEW}"#g' "$f"
 done
 
-# 3) BuildInfo.PACKAGE_NAME suit le nouvel identifiant
-perl -pi -e 's#"PACKAGE_NAME" to BuildConfig\.PACKAGE_NAME,#"PACKAGE_NAME" to ((project.findProperty("bomokoAppId") as String?) ?: BuildConfig.PACKAGE_NAME),#' build-info/build.gradle.kts
-grep -q bomokoAppId build-info/build.gradle.kts || { echo "build-info non modifié"; exit 1; }
+# 3) nom affiché : "Code on the Go" -> "Bomoko CODE" (textes uniquement)
+grep -rlI --include=*.kt --include=*.java --include=strings.xml -E "Code [Oo]n [Tt]he [Gg]o" \
+  --exclude-dir=build --exclude-dir=.git --exclude-dir=androidTest --exclude-dir=test --exclude-dir=testing . \
+  | xargs -r perl -pi -e 's/Code [Oo]n [Tt]he [Gg]o/Bomoko CODE/g'
+
+# 3a) BuildInfo.PACKAGE_NAME -> identifiant réel de l'application, SAUF dans gradle-plugin
+#     (le plugin Gradle garde l'ancien identifiant : c'est son nom de plugin)
+grep -rlI --include=*.kt --include=*.java -e "BuildInfo.PACKAGE_NAME" \
+  --exclude-dir=build --exclude-dir=.git --exclude-dir=test --exclude-dir=androidTest --exclude-dir=testing --exclude-dir=gradle-plugin . \
+  | xargs -r perl -pi -e 's/\$\{BuildInfo\.PACKAGE_NAME\}/$ENV{NEW}/g; s/BuildInfo\.PACKAGE_NAME/"$ENV{NEW}"/g'
+
+# 3b) supprimer l'avis "le package va changer" (hérité de l'application d'origine)
+perl -0pi -e 's/(private fun shouldShowPackageNameChangeDialog\(\): Boolean \{\n)/$1\t\tif (true) return false\n/' \
+  app/src/main/java/com/itsaky/androidide/activities/MainActivity.kt
+grep -q "if (true) return false" app/src/main/java/com/itsaky/androidide/activities/MainActivity.kt || { echo "MainActivity non modifié"; exit 1; }
 
 # 4) google-services factice : client pour le nouvel identifiant
 perl -pi -e 's#"com\.bomoko\.code"#"$ENV{NEW}"#' app/google-services.json
