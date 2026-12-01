@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
+      - name: Libérer de l espace disque
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL; df -h /
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -55,7 +57,7 @@ jobs:
         run: |
           EXTRA=""
           if [ "${{ inputs.rebrand }}" = "true" ]; then EXTRA="-PbomokoAppId=$NEW_PKG"; fi
-          for opts in "-x :app:validateSigningV8Release" "" "-x :app:validateSigningV8Release"; do
+          for opts in "-x :app:injectSentryDebugMetaPropertiesIntoAssetsV8Release" ""; do
             ./gradlew :app:assembleV8Release $EXTRA $opts --no-daemon --stacktrace && exit 0
             echo "Tentative échouée (options: '$opts'), nouvel essai dans 60 s"
             sleep 60
