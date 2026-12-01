@@ -73,6 +73,9 @@ jobs:
           cp "$f" out/Bomoko-CODE.apk
           ls -la out
           unzip -lv out/Bomoko-CODE.apk | sort -n | tail -12
+          unzip -l out/Bomoko-CODE.apk | grep " assets/" | sort -n | tail -15 || true
+          du -sh app/build/intermediates/merged_assets || true
+          find app/build/intermediates -path "*merged_assets*" -type f | head -8 || true
       - uses: actions/upload-artifact@v4
         with:
           name: Bomoko-CODE-release-apk
