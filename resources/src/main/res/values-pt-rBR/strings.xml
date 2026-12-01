@@ -946,8 +946,6 @@
   <string name="desc_exit_fullscreen">Sair da tela cheia</string>
   <!-- Plugin System -->
   <string name="plugin_manager">Gerenciador de plugins</string>
-  <string name="plugin_manager_title">Gerenciador de complementos</string>
-  <string name="plugin_manager_summary">Gerenciar complementos da IDE</string>
   <string name="msg_open_plugin_settings_failed">Não foi possível abrir as configurações deste plugin</string>
   <string name="plugins">Plugins</string>
   <string name="no_plugins_installed">Nenhum plugin instalado</string>

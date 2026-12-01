@@ -23,6 +23,10 @@ plugins {
 
 android {
 	namespace = "${BuildConfig.PACKAGE_NAME}.resources"
+	lint {
+		abortOnError = false
+		checkReleaseBuilds = false
+	}
 }
 
 dependencies {

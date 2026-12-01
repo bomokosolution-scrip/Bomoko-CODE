@@ -1302,7 +1302,6 @@
     <!-- Git Preferences -->
     <string name="idepref_git_summary">设置和更新 Git 配置</string>
     <string name="idepref_git_author_title">作者身份</string>
-    <string name="idepref_git_author_summary">设置提交时使用的名称和邮箱</string>
     <string name="idepref_git_user_name_title">用户名</string>
     <string name="idepref_git_user_name_summary">用作提交中的作者名</string>
     <string name="idepref_git_user_email_title">用户邮箱</string>
