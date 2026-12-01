@@ -201,6 +201,7 @@ fun Project.configureAndroidModule(coreLibDesugDep: Provider<MinimalExternalModu
 						output.versionCode.set(10 * projectVersionCode + verCodeIncrement)
 					}
 
+					println("BOMOKO-DIAG variante=${variant.name} buildType=${variant.buildType} embarque=${hasBundledAssets(variant)}")
 					if (hasBundledAssets(variant)) {
 						// Ship native libs deflate-compressed; the installer extracts them to
 						// nativeLibraryDir at install time. Saves ~5.9 MB per APK (ADFA-2306).
