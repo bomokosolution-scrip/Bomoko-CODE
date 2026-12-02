@@ -30,6 +30,105 @@ def vec(paths, bgcolor=None):
             + body + '</vector>\n').encode()
 
 XML_BG = vec(BANDS, "#007FFF")
+XML_MONO = vec([(band(89, 127), (0, 0, 0)), (STAR, (0, 0, 0))])
+
+import re
+DAY = {"brand_header": "#0066CC", "brand_on_header": "#FFFFFF", "brand_primary": "#0066CC", "brand_on_primary": "#FFFFFF",
+       "brand_primary_container": "#D6E8FF", "brand_on_primary_container": "#00294D", "brand_accent": "#F7D618",
+       "brand_on_accent": "#1C1B1F", "brand_secondary_container": "#FFF3B0", "brand_on_secondary_container": "#3D3300",
+       "brand_tertiary": "#CE1021", "surface_background": "#FFFFFF", "on_surface": "#1C1B1F"}
+NIGHT = {"brand_header": "#00305E", "brand_on_header": "#FFFFFF", "brand_primary": "#7DB7FF", "brand_on_primary": "#00294D",
+         "brand_primary_container": "#004785", "brand_on_primary_container": "#D6E8FF", "brand_accent": "#F7D618",
+         "brand_on_accent": "#1C1B1F", "brand_secondary_container": "#4D4200", "brand_on_secondary_container": "#FFF3B0",
+         "brand_tertiary": "#FF8A93", "surface_background": "#121316", "on_surface": "#E3E2E6"}
+def recolor(data, night):
+    pal = NIGHT if night else DAY
+    t = data.decode("utf-8")
+    for k, v in pal.items():
+        t = re.sub(r'(<color name="%s">)#[0-9A-Fa-f]{6,8}(</color>)' % k, r"\g<1>%s\g<2>" % v, t)
+    return t.encode("utf-8")
+
+EMPTY_LAYOUT = '''<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/brand_header"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/brand_header"
+            app:title="@string/app_name"
+            app:titleTextColor="@color/brand_on_header" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        app:cardBackgroundColor="@color/brand_primary_container"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintTop_toBottomOf="@id/appbar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintVertical_bias="0.4">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <TextView
+                android:id="@+id/text_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hello user!"
+                android:textColor="@color/brand_on_primary_container"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:orientation="horizontal">
+
+                <View android:layout_width="22dp" android:layout_height="6dp" android:background="@color/brand_accent" />
+                <View android:layout_width="44dp" android:layout_height="6dp" android:background="@color/brand_tertiary" />
+                <View android:layout_width="22dp" android:layout_height="6dp" android:background="@color/brand_accent" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.75"
+                android:text="Créé avec Bomoko CODE"
+                android:textColor="@color/brand_on_primary_container"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+'''.encode("utf-8")
 XML_FG = vec([(STAR, YEL)])
 
 def render(size, layer, mask=None):
@@ -55,9 +154,14 @@ def new_content(name, data):
     for s in SUFFIXES:
         if low.endswith(s): low = low[: -len(s)]
     base = os.path.basename(low)
+    if low.endswith("/res/values/colors.xml") or low.endswith("/res/values-night/colors.xml"):
+        return recolor(data, "values-night" in low)
+    if low.endswith("emptyactivity/app/src/main/res/layout/activity_main.xml"):
+        return EMPTY_LAYOUT
     if "ic_launcher" not in base or not ("mipmap" in low or "drawable" in low): return None
     stem, ext = os.path.splitext(base)
     if ext == ".xml":
+        if "monochrome" in stem: return XML_MONO
         if "foreground" in stem: return XML_FG
         if "background" in stem: return XML_BG
         return None

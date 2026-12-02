@@ -39,6 +39,11 @@ grep -rlI --include=*.kt --include=*.java -e "BuildInfo.PACKAGE_NAME" \
   --exclude-dir=build --exclude-dir=.git --exclude-dir=test --exclude-dir=androidTest --exclude-dir=testing --exclude-dir=gradle-plugin . \
   | xargs -r perl -pi -e 's/\$\{BuildInfo\.PACKAGE_NAME\}/$ENV{NEW}/g; s/BuildInfo\.PACKAGE_NAME/"$ENV{NEW}"/g'
 
+# 3c) dossier des projets : CodeOnTheGoProjects -> BomokoCODE
+perl -pi -e 's/"CodeOnTheGoProjects"/"BomokoCODE"/' common/src/main/java/com/itsaky/androidide/utils/Environment.java
+grep -q '"BomokoCODE"' common/src/main/java/com/itsaky/androidide/utils/Environment.java || { echo "PROJECTS_FOLDER non modifié"; exit 1; }
+grep -rlI --include=strings.xml "CodeOnTheGoProjects" --exclude-dir=build --exclude-dir=.git . | xargs -r perl -pi -e 's/CodeOnTheGoProjects/BomokoCODE/g'
+
 # 3b) supprimer l'avis "le package va changer" (hérité de l'application d'origine)
 perl -0pi -e 's/(private fun shouldShowPackageNameChangeDialog\(\): Boolean \{\n)/$1\t\tif (true) return false\n/' \
   app/src/main/java/com/itsaky/androidide/activities/MainActivity.kt
